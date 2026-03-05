@@ -37,7 +37,7 @@ Repositório de uma API em Python que controla o cadastro de clientes, contas e 
 
 1. Clone o repositório
 ```bash
-git clone https://github.com/rafaelbaratta/API-Sistema-Bancario-Python.git
+git clone https://github.com/rafaelbaratta/api-sistema-bancario-python.git
 cd API-Sistema-Bancario-Python
 ```
 
