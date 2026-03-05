@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.database import get_db
 from src.repositories.customer_repository import CustomerRepository
 from src.repositories.savings_account_repository import SavingsAccountRepository
-from src.schemas.account_schema import SavingsAccountCreate
+from src.schemas.account_schema import SavingsAccountCreate, SavingsAccountUpdate
 from src.security import login_required
 from src.services.savings_account_service import SavingsAccountService
 from src.views.account_view import AccountSmallResponse, SavingsAccountResponse
@@ -67,6 +67,20 @@ async def get_savings_account_by_number(
     number: str, service: SavingsAccountService = Depends(get_savings_account_service)
 ):
     return await service.read_savings_account_by_number(number)
+
+
+@router.patch(
+    "/{id}",
+    summary="Atualizar Conta Poupança por ID",
+    status_code=status.HTTP_200_OK,
+    response_model=SavingsAccountResponse,
+)
+async def patch_savings_account(
+    id: int,
+    savings_account: SavingsAccountUpdate,
+    service: SavingsAccountService = Depends(get_savings_account_service),
+):
+    return await service.update_savings_account(id, savings_account)
 
 
 @router.delete(

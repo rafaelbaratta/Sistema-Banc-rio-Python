@@ -34,6 +34,20 @@ class CurrentAccountRepository:
         ).first()
         return current_account
 
+    async def update(self, id: int, updated_ca: dict) -> CurrentAccount:
+        current_account = await self.read_by_id(id)
+
+        if not current_account:
+            return False
+
+        for key, value in updated_ca.items():
+            setattr(current_account, key, value)
+
+        await self.session.commit()
+        await self.session.refresh(current_account)
+
+        return current_account
+
     async def delete(self, id: int) -> bool:
         current_account = (await self.session.execute(select(CurrentAccount).filter_by(id=id))).scalars().first()
 

@@ -39,3 +39,12 @@ class CurrentAccountCreate(AccountBase):
 
 class SavingsAccountCreate(AccountBase):
     annual_percentage_yield: Decimal = Field(default=0.01)
+
+
+class CurrentAccountUpdate(BaseModel):
+    limit: Decimal
+    maintenance_fee: Decimal
+
+
+class SavingsAccountUpdate(BaseModel):
+    annual_percentage_yield: Decimal

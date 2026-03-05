@@ -34,6 +34,20 @@ class SavingsAccountRepository:
         ).first()
         return savings_account
 
+    async def update(self, id: int, updated_sa: dict) -> SavingsAccount:
+        savings_account = await self.read_by_id(id)
+
+        if not savings_account:
+            return False
+
+        for key, value in updated_sa.items():
+            setattr(savings_account, key, value)
+
+        await self.session.commit()
+        await self.session.refresh(savings_account)
+
+        return savings_account
+
     async def delete(self, id: int) -> bool:
         savings_account = (await self.session.execute(select(SavingsAccount).filter_by(id=id))).scalars().first()
 

@@ -2,7 +2,7 @@ from typing import List
 
 from src.exceptions import AccountNotFound, CustomerNotFound
 from src.models.current_account_model import CurrentAccount
-from src.schemas.account_schema import CurrentAccountCreate
+from src.schemas.account_schema import CurrentAccountCreate, CurrentAccountUpdate
 from src.utils.enums import AccountType
 
 
@@ -51,6 +51,16 @@ class CurrentAccountService:
             raise AccountNotFound
 
         return current_account
+
+    async def update_current_account(self, id: int, current_account: CurrentAccountUpdate) -> CurrentAccount:
+        updated_current_account = current_account.model_dump(exclude_unset=True)
+
+        result = await self.account_repo.update(id, updated_current_account)
+
+        if not result:
+            raise AccountNotFound
+
+        return result
 
     async def delete_current_account(self, id: int) -> None:
         result = await self.account_repo.delete(id)

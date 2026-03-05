@@ -2,7 +2,7 @@ from typing import List
 
 from src.exceptions import AccountNotFound, CustomerNotFound
 from src.models.savings_account_model import SavingsAccount
-from src.schemas.account_schema import SavingsAccountCreate
+from src.schemas.account_schema import SavingsAccountCreate, SavingsAccountUpdate
 from src.utils.enums import AccountType
 
 
@@ -50,6 +50,16 @@ class SavingsAccountService:
             raise AccountNotFound
 
         return savings_account
+
+    async def update_savings_account(self, id: int, savings_account: SavingsAccountUpdate) -> SavingsAccount:
+        updated_savings_account = savings_account.model_dump(exclude_unset=True)
+
+        result = await self.account_repo.update(id, updated_savings_account)
+
+        if not result:
+            raise AccountNotFound
+
+        return result
 
     async def delete_savings_account(self, id: int) -> None:
         result = await self.account_repo.delete(id)

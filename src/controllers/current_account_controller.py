@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.database import get_db
 from src.repositories.current_account_repository import CurrentAccountRepository
 from src.repositories.customer_repository import CustomerRepository
-from src.schemas.account_schema import CurrentAccountCreate
+from src.schemas.account_schema import CurrentAccountCreate, CurrentAccountUpdate
 from src.security import login_required
 from src.services.current_account_service import CurrentAccountService
 from src.views.account_view import AccountSmallResponse, CurrentAccountResponse
@@ -67,6 +67,20 @@ async def get_current_account_by_number(
     number: str, service: CurrentAccountService = Depends(get_current_account_service)
 ):
     return await service.read_current_account_by_number(number)
+
+
+@router.patch(
+    "/{id}",
+    summary="Atualizar Conta Corrente por ID",
+    status_code=status.HTTP_200_OK,
+    response_model=CurrentAccountResponse,
+)
+async def patch_current_account(
+    id: int,
+    current_account: CurrentAccountUpdate,
+    service: CurrentAccountService = Depends(get_current_account_service),
+):
+    return await service.update_current_account(id, current_account)
 
 
 @router.delete(
