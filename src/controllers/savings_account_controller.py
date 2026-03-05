@@ -1,0 +1,78 @@
+from typing import List
+
+from fastapi import APIRouter, Depends, status
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from src.database import get_db
+from src.repositories.customer_repository import CustomerRepository
+from src.repositories.savings_account_repository import SavingsAccountRepository
+from src.schemas.account_schema import SavingsAccountCreate
+from src.security import login_required
+from src.services.savings_account_service import SavingsAccountService
+from src.views.account_view import AccountSmallResponse, SavingsAccountResponse
+
+router = APIRouter(
+    prefix="/account/savings-account", tags=["Accounts - Savings Account"], dependencies=[Depends(login_required)]
+)
+
+
+def get_savings_account_service(db: AsyncSession = Depends(get_db)):
+    account_repo = SavingsAccountRepository(db)
+    customer_repo = CustomerRepository(db)
+    service = SavingsAccountService(account_repo, customer_repo)
+    return service
+
+
+@router.post(
+    "/",
+    summary="Criar Conta Poupança",
+    status_code=status.HTTP_201_CREATED,
+    response_model=SavingsAccountResponse,
+)
+async def post_savings_account(
+    savings_account: SavingsAccountCreate, service: SavingsAccountService = Depends(get_savings_account_service)
+):
+    return await service.create_savings_account(savings_account)
+
+
+@router.get(
+    "/",
+    summary="Consultar todas Contas Poupanças",
+    status_code=status.HTTP_200_OK,
+    response_model=List[SavingsAccountResponse],
+)
+async def get_all_savings_accounts(
+    limit: int = 50, offset: int = 0, service: SavingsAccountService = Depends(get_savings_account_service)
+):
+    return await service.read_all_savings_accounts(limit, offset)
+
+
+@router.get(
+    "/id/{id}",
+    summary="Consultar Conta Poupança por ID",
+    status_code=status.HTTP_200_OK,
+    response_model=SavingsAccountResponse,
+)
+async def get_savings_account_by_id(id: int, service: SavingsAccountService = Depends(get_savings_account_service)):
+    return await service.read_savings_account_by_id(id)
+
+
+@router.get(
+    "/number/{number}",
+    summary="Consultar Conta Poupança por número da conta",
+    status_code=status.HTTP_200_OK,
+    response_model=AccountSmallResponse,
+)
+async def get_savings_account_by_number(
+    number: str, service: SavingsAccountService = Depends(get_savings_account_service)
+):
+    return await service.read_savings_account_by_number(number)
+
+
+@router.delete(
+    "/{id}",
+    summary="Deletar Conta Poupança por ID",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def delete_savings_account(id: int, service: SavingsAccountService = Depends(get_savings_account_service)):
+    await service.delete_savings_account(id)
